@@ -64,6 +64,25 @@ body{width:100%;max-width:100%;overflow-x:hidden}
  .toolbar input{min-width:0;width:100%;flex:1 1 100%}
  .footer{padding:16px 8px}
 }
+
+/* Mobile coin table: turn wide ranking rows into compact readable cards. */
+@media(max-width:520px){
+ .tablewrap table.coin-table{min-width:0;width:100%;border-collapse:separate;border-spacing:0 8px}
+ .tablewrap table.coin-table thead{display:none}
+ .tablewrap table.coin-table tbody{display:block;width:100%}
+ .tablewrap table.coin-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;padding:10px 11px;margin:0 0 8px;background:#0f192b;border:1px solid var(--line);border-radius:11px;min-width:0}
+ .tablewrap table.coin-table tbody td{display:block;text-align:left!important;white-space:normal;min-width:0;padding:6px 0;border:0;overflow-wrap:anywhere}
+ .tablewrap table.coin-table tbody td:nth-child(1){display:none}
+ .tablewrap table.coin-table tbody td:nth-child(2){grid-column:1 / -1;padding-bottom:9px;border-bottom:1px solid #202d44;margin-bottom:5px}
+ .tablewrap table.coin-table tbody td:nth-child(3)::before{content:'PRICE';display:block;color:var(--muted);font-size:9px;letter-spacing:.7px;margin-bottom:2px}
+ .tablewrap table.coin-table tbody td:nth-child(4)::before{content:'24H CHANGE';display:block;color:var(--muted);font-size:9px;letter-spacing:.7px;margin-bottom:2px}
+ .tablewrap table.coin-table tbody td:nth-child(5)::before{content:'MARKET CAP';display:block;color:var(--muted);font-size:9px;letter-spacing:.7px;margin-bottom:2px}
+ .tablewrap table.coin-table tbody td:nth-child(6)::before{content:'24H VOLUME';display:block;color:var(--muted);font-size:9px;letter-spacing:.7px;margin-bottom:2px}
+ .tablewrap table.coin-table .coinname{gap:7px}
+ .tablewrap table.coin-table .coinname img{width:23px;height:23px}
+ .tablewrap table.coin-table .coinname a{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -115,7 +134,7 @@ function saveKey(){localStorage.setItem('bs_cg_key',document.getElementById('api
 function clearKey(){localStorage.removeItem('bs_cg_key');document.getElementById('apiKey').value='';refreshAll()}
 function coinRow(c,i){let ch=c.price_change_percentage_24h;return `<tr><td>${i+1}</td><td><div class="coinname"><button class="star" onclick="toggleWatch('${c.id}')" title="Watchlist">${watch.has(c.id)?'★':'☆'}</button><img src="${c.image||''}" onerror="this.style.display='none'"><div><a href="#" onclick="showCoin('${c.id}');return false"><b>${esc(c.name)}</b></a><div class="symbol">${esc((c.symbol||'').toUpperCase())}</div></div></div></td><td>${fmt(c.current_price)}</td><td class="${ch>=0?'up':'down'}">${pct(ch)}</td><td>${fmt(c.market_cap)}</td><td>${fmt(c.total_volume)}</td></tr>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function table(data){return `<table><thead><tr><th>#</th><th>NAME</th><th>PRICE</th><th>24H</th><th>MARKET CAP</th><th>VOLUME 24H</th></tr></thead><tbody>${data.map(coinRow).join('')}</tbody></table>`}
+function table(data){return `<table class="coin-table"><thead><tr><th>#</th><th>NAME</th><th>PRICE</th><th>24H</th><th>MARKET CAP</th><th>VOLUME 24H</th></tr></thead><tbody>${data.map(coinRow).join('')}</tbody></table>`}
 function renderCoins(){let q=(document.getElementById('coinSearch').value||'').toLowerCase();let list=coins.filter(c=>c.name.toLowerCase().includes(q)||c.symbol.toLowerCase().includes(q));document.getElementById('coinTable').innerHTML=table(list)}
 function renderTop(){document.getElementById('topTable').innerHTML=table(coins.slice(0,10));}
 function renderMovers(){let sorted=[...coins].filter(c=>c.price_change_percentage_24h!=null).sort((a,b)=>b.price_change_percentage_24h-a.price_change_percentage_24h);let small=arr=>'<table><tbody>'+arr.slice(0,8).map(c=>`<tr><td style="text-align:left">${esc(c.name)} <span class="symbol">${c.symbol.toUpperCase()}</span></td><td class="${c.price_change_percentage_24h>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</td></tr>`).join('')+'</tbody></table>';document.getElementById('gainers').innerHTML=small(sorted);document.getElementById('losers').innerHTML=small(sorted.slice().reverse())}
